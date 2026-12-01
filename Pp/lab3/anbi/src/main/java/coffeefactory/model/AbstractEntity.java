@@ -2,7 +2,6 @@ package coffeefactory.model;
 
 import java.util.Map;
 
-=
 public abstract class AbstractEntity {
     private long id;
 

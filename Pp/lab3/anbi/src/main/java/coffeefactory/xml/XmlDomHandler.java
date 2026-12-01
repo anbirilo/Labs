@@ -136,7 +136,6 @@ public class XmlDomHandler extends AbstractWriter<CoffeeMachine> {
         try {
             factory.setFeature(name, value);
         } catch (ParserConfigurationException ignored) {
-            // Конкретный JDK-парсер может не знать отдельный флаг.
         }
     }
 }

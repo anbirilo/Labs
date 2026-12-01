@@ -70,7 +70,6 @@ public class XmlStaxHandler extends AbstractWriter<CoffeeMachine> {
                 try {
                     reader.close();
                 } catch (Exception ignored) {
-                    // Поток файла уже закрывается отдельно.
                 }
             }
         }
@@ -104,7 +103,6 @@ public class XmlStaxHandler extends AbstractWriter<CoffeeMachine> {
                 try {
                     writer.close();
                 } catch (Exception ignored) {
-                    // Файл уже записан.
                 }
             }
         }
@@ -132,7 +130,6 @@ public class XmlStaxHandler extends AbstractWriter<CoffeeMachine> {
         try {
             factory.setProperty(property, false);
         } catch (IllegalArgumentException ignored) {
-            // Реализация StAX может не поддерживать свойство.
         }
     }
 }

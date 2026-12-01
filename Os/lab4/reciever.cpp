@@ -1,36 +1,25 @@
-// Лабораторная работа №4. Синхронизация процессов.
-// Процесс Receiver (Windows, WinAPI).
-
 #include <windows.h>
 #include <cstdlib>
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <vector>
+#include "header.h"
+
+// cd D:\labs\Os\lab4
+// $env:Birilo = "D:\labs\Os\lab4\messages.bin"
+// .\reciever.exe
+
+// PS D:\labs\Os\lab4> g++ -static reciever.cpp -o reciever.exe
+// >> g++ -static sender.cpp -o Sender.exe
+
 
 using namespace std;
 
-const int MSG_LEN = 20;  // максимальная длина сообщения (с завершающим нулём)
-
-// Название переменной среды для доп. задания - ВАША ФАМИЛИЯ (латиницей)
-const char* ENV_VAR_NAME = "Ivanov";
-
-// Заголовок файла: параметры кольцевой очереди FIFO
-struct Header {
-    int capacity;  // количество записей в файле
-    int head;      // индекс записи, из которой читает Receiver
-    int tail;      // индекс записи, в которую пишет следующий Sender
-};
-
-// Имена объектов синхронизации (общие для Receiver и Sender)
-const char* MUTEX_NAME = "Lab4_FileMutex";
-const char* EMPTY_SEM_NAME = "Lab4_EmptySem";  // число свободных записей
-const char* FULL_SEM_NAME = "Lab4_FullSem";    // число занятых записей
-const char* READY_SEM_NAME = "Lab4_ReadySem";  // сигналы готовности от Sender
+const char* ENV_VAR_NAME = "Birilo";
 
 int main() {
-    // 1. Получение имени бинарного файла (с консоли или из переменной среды)
-    //    и ввод количества записей
+
     string fileName;
     int capacity;
 
@@ -46,13 +35,12 @@ int main() {
     else if (choice == 2) {
         char* buf = nullptr;
         size_t len = 0;
-        // Название переменной среды - ваша фамилия (замените "Ivanov")
         if (_dupenv_s(&buf, &len, ENV_VAR_NAME) != 0 || buf == nullptr) {
             cout << "Environment variable '" << ENV_VAR_NAME << "' not found.\n";
             return 1;
         }
         fileName = buf;
-        free(buf);  // _dupenv_s выделяет память динамически - освобождаем
+        free(buf);  
         cout << "File name from environment: " << fileName << "\n";
     }
     else {
@@ -67,7 +55,6 @@ int main() {
         return 1;
     }
 
-    // 2. Создание бинарного файла для сообщений
     {
         ofstream fout(fileName, ios::binary | ios::trunc);
         if (!fout) {
@@ -76,12 +63,11 @@ int main() {
         }
         Header h = { capacity, 0, 0 };
         fout.write(reinterpret_cast<char*>(&h), sizeof(h));
-        char empty[MSG_LEN] = { 0 };
+        char emptyMsg[MSG_LEN] = { 0 };
         for (int i = 0; i < capacity; ++i)
-            fout.write(empty, MSG_LEN);
+            fout.write(emptyMsg, MSG_LEN);
     }
 
-    // 3. Ввод количества процессов Sender
     int senderCount;
     cout << "Enter number of Sender processes: ";
     cin >> senderCount;
@@ -90,7 +76,6 @@ int main() {
         return 1;
     }
 
-    // Объекты синхронизации создаём ДО запуска Sender
     HANDLE hMutex = CreateMutexA(NULL, FALSE, MUTEX_NAME);
     HANDLE hEmpty = CreateSemaphoreA(NULL, capacity, capacity, EMPTY_SEM_NAME);
     HANDLE hFull = CreateSemaphoreA(NULL, 0, capacity, FULL_SEM_NAME);
@@ -100,7 +85,6 @@ int main() {
         return 1;
     }
 
-    // 4. Запуск процессов Sender (имя файла передаём через командную строку)
     vector<HANDLE> processes;
     for (int i = 0; i < senderCount; ++i) {
         string cmd = "Sender.exe " + fileName;
@@ -118,12 +102,9 @@ int main() {
         processes.push_back(pi.hProcess);
     }
 
-    // 5. Ждём сигнал готовности от всех процессов Sender
-    for (int i = 0; i < senderCount; ++i)
-        WaitForSingleObject(hReady, INFINITE);
+    WaitForSingleObject(hReady, INFINITE);
     cout << "All Sender processes are ready.\n";
 
-    // 6. Цикл по командам с консоли: чтение сообщения или завершение работы
     while (true) {
         cout << "\n1 - read message\n0 - exit\n> ";
         int cmd;
@@ -134,7 +115,6 @@ int main() {
             continue;
         }
 
-        // Если файл пуст — ждём появления сообщения
         WaitForSingleObject(hFull, INFINITE);
         WaitForSingleObject(hMutex, INFINITE);
 
@@ -146,24 +126,22 @@ int main() {
         f.seekg(sizeof(Header) + static_cast<streamoff>(h.head) * MSG_LEN);
         f.read(msg, MSG_LEN);
 
-        // Сдвигаем голову очереди по кольцу
         h.head = (h.head + 1) % h.capacity;
         f.seekp(0);
         f.write(reinterpret_cast<char*>(&h), sizeof(h));
         f.close();
 
         ReleaseMutex(hMutex);
-        ReleaseSemaphore(hEmpty, 1, NULL);  // освободилась одна запись
+        ReleaseSemaphore(hEmpty, 1, NULL);  
 
         cout << "Received: " << msg << "\n";
     }
 
-    // Завершение работы
     for (HANDLE p : processes)
         CloseHandle(p);
     CloseHandle(hMutex);
     CloseHandle(hEmpty);
     CloseHandle(hFull);
-    CloseHandle(hReady);
+    CloseHandle(hReady); 
     return 0;
 }
