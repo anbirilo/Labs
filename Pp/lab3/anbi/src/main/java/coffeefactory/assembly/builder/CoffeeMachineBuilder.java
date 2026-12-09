@@ -6,11 +6,6 @@ import coffeefactory.model.MachineType;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Builder: объявляет все этапы производства сложного продукта (кофеварки).
- * Конкретные строители реализуют этапы с учётом технологии своего типа,
- * а директор задаёт порядок вызова этапов.
- */
 public interface CoffeeMachineBuilder {
     MachineType supportedType();
 

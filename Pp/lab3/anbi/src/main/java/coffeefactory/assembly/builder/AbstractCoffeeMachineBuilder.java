@@ -7,11 +7,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Общая часть строителей: хранит собираемый продукт и журнал замечаний.
- * Этапы объявлены в интерфейсе и реализованы здесь, а конкретные линии
- * переопределяют только те этапы, где нужна своя технология.
- */
 public abstract class AbstractCoffeeMachineBuilder implements CoffeeMachineBuilder {
     private CoffeeMachine product;
     private final List<String> notes = new ArrayList<String>();

@@ -2,11 +2,6 @@ package coffeefactory.assembly;
 
 import coffeefactory.assembly.builder.CoffeeMachineBuilder;
 
-/**
- * Директор сборки: знает правильный порядок этапов производства.
- * Клиент может пользоваться и строителем напрямую, но фабрика
- * собирает продукт только через директора.
- */
 public final class CoffeeMachineDirector {
     public AssemblyResult construct(CoffeeMachineBuilder builder, AssemblyRequest request) {
         if (builder == null) {

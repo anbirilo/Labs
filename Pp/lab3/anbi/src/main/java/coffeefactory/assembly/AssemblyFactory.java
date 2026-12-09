@@ -12,9 +12,6 @@ import coffeefactory.model.MachineType;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Фабрика выбирает подходящую линию-строителя и передаёт её директору.
- */
 public final class AssemblyFactory {
     private final CoffeeMachineDirector director;
     private final List<CoffeeMachineBuilder> lines;

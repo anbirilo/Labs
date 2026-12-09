@@ -9,11 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/**
- * Singleton: единственное подключение к файловой "базе данных" приложения.
- * Экземпляр создаётся лениво и хранит путь к основному файлу данных,
- * а также предоставляет общие операции чтения/записи.
- */
 public final class DataFileConnection {
     private static final Path DEFAULT_DATABASE = java.nio.file.Paths.get("data", "coffeemachines.txt");
 
@@ -38,10 +33,6 @@ public final class DataFileConnection {
         return local;
     }
 
-    /**
-     * Изначальное подключение к базе данных (файлу данных).
-     * При необходимости создаёт каталог и пустой файл.
-     */
     public synchronized Path connect() {
         return connect(DEFAULT_DATABASE);
     }
