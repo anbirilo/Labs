@@ -1,42 +1,30 @@
-
 #include <iostream>
+#include <vector>
+
 using namespace std;
 
-void ReadParents(int* P, int n)
-{
-    int u, v;
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
 
-    for (int i = 0; i < n - 1; i++)
-    {
-        cin >> u >> v;
-        P[v - 1] = u;
-    }
-}
-
-void PrintArray(int* P, int n)
-{
-    for (int i = 0; i < n; i++)
-    {
-        cout << P[i] << " ";
-    }
-}
-
-int main()
-{
     int n;
-    cin >> n;
+    if (!(cin >> n)) return 0;
 
-    int* P = new int[n];
+    vector<int> P(n + 1, 0);
 
-    for (int i = 0; i < n; i++)
-    {
-        P[i] = 0;
+    for (int i = 0; i < n - 1; ++i) {
+        int u, v;
+        cin >> u >> v;
+        P[v] = u;
     }
 
-    ReadParents(P, n);
-    PrintArray(P, n);
-
-    delete[] P;
+    for (int i = 1; i <= n; ++i) {
+        cout << P[i];
+        if (i < n) {
+            cout << " ";
+        }
+    }
+    cout << "\n";
 
     return 0;
 }

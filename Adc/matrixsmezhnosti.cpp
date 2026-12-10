@@ -2,22 +2,17 @@
 #include <iostream>
 using namespace std;
 
-void CreateMatrix(int**& matrix, int n)
+void CreateGraph(int**& graph, int n)
 {
-    matrix = new int*[n];
+    graph = new int*[n];
 
     for (int i = 0; i < n; i++)
     {
-        matrix[i] = new int[n];
-
-        for (int j = 0; j < n; j++)
-        {
-            matrix[i][j] = 0;
-        }
+        graph[i] = nullptr;
     }
 }
 
-void ReadEdges(int** matrix, int m)
+void ReadEdges(int** graph, int* count, int m)
 {
     int u, v;
 
@@ -25,32 +20,54 @@ void ReadEdges(int** matrix, int m)
     {
         cin >> u >> v;
 
-        matrix[u - 1][v - 1] = 1;
-        matrix[v - 1][u - 1] = 1;
+        count[u - 1]++;
+        count[v - 1]++;
+        
+        int* temp1 = new int[count[u - 1]];
+        int* temp2 = new int[count[v - 1]];
+
+        for (int j = 0; j < count[u - 1] - 1; j++)
+        {
+            temp1[j] = graph[u - 1][j];
+        }
+
+        for (int j = 0; j < count[v - 1] - 1; j++)
+        {
+            temp2[j] = graph[v - 1][j];
+        }
+
+        temp1[count[u - 1] - 1] = v;
+        temp2[count[v - 1] - 1] = u;
+
+        delete[] graph[u - 1];
+        delete[] graph[v - 1];
+
+        graph[u - 1] = temp1;
+        graph[v - 1] = temp2;
     }
 }
 
-void PrintMatrix(int** matrix, int n)
+void PrintGraph(int** graph, int* count, int n)
 {
     for (int i = 0; i < n; i++)
     {
-        for (int j = 0; j < n; j++)
+        for (int j = 0; j < count[i]; j++)
         {
-            cout << matrix[i][j] << " ";
+            cout << graph[i][j] << " ";
         }
 
         cout << endl;
     }
 }
 
-void DeleteMatrix(int** matrix, int n)
+void DeleteGraph(int** graph, int n)
 {
     for (int i = 0; i < n; i++)
     {
-        delete[] matrix[i];
+        delete[] graph[i];
     }
 
-    delete[] matrix;
+    delete[] graph;
 }
 
 int main()
@@ -58,12 +75,15 @@ int main()
     int n, m;
     cin >> n >> m;
 
-    int** matrix = nullptr;
+    int** graph = nullptr;
+    int* count = new int[n]();
 
-    CreateMatrix(matrix, n);
-    ReadEdges(matrix, m);
-    PrintMatrix(matrix, n);
-    DeleteMatrix(matrix, n);
+    CreateGraph(graph, n);
+    ReadEdges(graph, count, m);
+    PrintGraph(graph, count, n);
+
+    DeleteGraph(graph, n);
+    delete[] count;
 
     return 0;
 }
