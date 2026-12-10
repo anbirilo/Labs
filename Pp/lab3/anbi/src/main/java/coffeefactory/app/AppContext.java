@@ -7,6 +7,7 @@ import coffeefactory.assembly.AssemblyFactory;
 import coffeefactory.catalog.MachineCatalog;
 import coffeefactory.crypto.AesCipher;
 import coffeefactory.crypto.Md5Hasher;
+import coffeefactory.db.DataFileConnection;
 import coffeefactory.io.TextFileHandler;
 import coffeefactory.json.JsonHandler;
 import coffeefactory.storage.ListStorage;
@@ -59,7 +60,9 @@ public final class AppContext {
         DataPaths paths = new DataPaths(root);
         ErrorLogger logger = new ErrorLogger(paths.log(), echoErrors);
         InputValidator validator = new InputValidator();
-        TextFileHandler textFileHandler = new TextFileHandler(logger);
+        DataFileConnection database = DataFileConnection.getInstance();
+        database.connect(paths.text());
+        TextFileHandler textFileHandler = new TextFileHandler(logger, database);
         MachineCatalog catalog = new MachineCatalog(
                 new ListStorage(), new MapStorage(), textFileHandler, logger, paths.text());
         return new AppContext(

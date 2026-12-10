@@ -1,14 +1,10 @@
 package coffeefactory.io;
 
-import coffeefactory.common.DataAccessException;
-import coffeefactory.common.Io;
+import coffeefactory.db.DataFileConnection;
 import coffeefactory.model.CoffeeMachine;
 import coffeefactory.validation.ErrorLogger;
 import coffeefactory.validation.RecordLoader;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -19,25 +15,29 @@ import java.util.Map;
 public class TextFileHandler extends AbstractWriter<CoffeeMachine> {
     private final RecordLoader loader;
     private final ErrorLogger logger;
+    private final DataFileConnection database;
 
     public TextFileHandler(ErrorLogger logger) {
+        this(logger, DataFileConnection.getInstance());
+    }
+
+    public TextFileHandler(ErrorLogger logger, DataFileConnection database) {
+        if (database == null) {
+            throw new IllegalArgumentException("Нет подключения к файлу данных");
+        }
         this.logger = logger;
         this.loader = new RecordLoader(logger);
+        this.database = database;
     }
 
     @Override
     public List<CoffeeMachine> read(Path path) {
         List<CoffeeMachine> result = new ArrayList<CoffeeMachine>();
-        if (path == null || !Files.exists(path)) {
+        if (path == null || !database.exists(path)) {
             logger.log("Файл не найден, коллекция пуста", path == null ? "" : path.toString());
             return result;
         }
-        List<String> lines;
-        try {
-            lines = Files.readAllLines(path, StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            throw new DataAccessException("Не удалось прочитать " + path, exception);
-        }
+        List<String> lines = database.readAllLines(path);
         for (String line : lines) {
             if (line == null) {
                 continue;
@@ -74,7 +74,7 @@ public class TextFileHandler extends AbstractWriter<CoffeeMachine> {
                 builder.append(machine.toFileLine()).append('\n');
             }
         }
-        Io.writeString(path, builder.toString());
+        database.writeString(path, builder.toString());
     }
 
     static Map<String, String> split(String line) {

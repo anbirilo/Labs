@@ -9,6 +9,7 @@ import coffeefactory.assembly.AssemblyResult;
 import coffeefactory.catalog.MachineCatalog;
 import coffeefactory.crypto.AesCipher;
 import coffeefactory.crypto.Md5Hasher;
+import coffeefactory.db.DataFileConnection;
 import coffeefactory.json.JsonHandler;
 import coffeefactory.model.CoffeeMachine;
 import coffeefactory.model.MachineType;
@@ -40,6 +41,7 @@ public class ConsoleMenu {
     private final AesCipher cipher;
     private final ArchiveService archiveService;
     private final AssemblyFactory assemblyFactory;
+    private final DataFileConnection database;
     private final InputValidator validator;
     private final DataPaths paths;
     private final Scanner scanner;
@@ -56,6 +58,7 @@ public class ConsoleMenu {
         this.cipher = context.getCipher();
         this.archiveService = context.getArchiveService();
         this.assemblyFactory = context.getAssemblyFactory();
+        this.database = DataFileConnection.getInstance();
         this.validator = context.getValidator();
         this.paths = context.getPaths();
         this.scanner = scanner;
@@ -85,6 +88,7 @@ public class ConsoleMenu {
                 + "20 — расшифровать TXT (AES)\n"
                 + "21 — архив ZIP\n"
                 + "22 — архив JAR\n"
+                + "23 — подключение к БД (Singleton)\n"
                 + "0  — выход\n"
                 + "Пункт: ";
     }
@@ -274,6 +278,14 @@ public class ConsoleMenu {
                     @Override
                     public void run() {
                         archive(true);
+                    }
+                });
+                break;
+            case "23":
+                runSafe("БД", new Runnable() {
+                    @Override
+                    public void run() {
+                        showDatabase();
                     }
                 });
                 break;
@@ -502,6 +514,17 @@ public class ConsoleMenu {
         }
         cipher.decryptFile(paths.encrypted(), paths.restored(), key);
         System.out.println("Расшифровано: " + paths.restored());
+    }
+
+    private void showDatabase() {
+        if (!database.isConnected()) {
+            System.out.println("Подключение к базе данных не установлено.");
+            return;
+        }
+        Path file = database.connectedFile();
+        System.out.println("База данных (Singleton): " + file);
+        System.out.println("Файл существует: " + database.exists(file));
+        System.out.println("Строк в файле: " + database.readAllLines(file).size());
     }
 
     private void archive(boolean jar) {

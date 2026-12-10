@@ -1,10 +1,11 @@
 package coffeefactory;
 
-import coffeefactory.assembly.AbstractAssembler;
 import coffeefactory.assembly.AssemblyFactory;
 import coffeefactory.assembly.AssemblyRequest;
 import coffeefactory.assembly.AssemblyResult;
-import coffeefactory.assembly.EspressoAssembler;
+import coffeefactory.assembly.CoffeeMachineDirector;
+import coffeefactory.assembly.builder.AbstractCoffeeMachineBuilder;
+import coffeefactory.assembly.builder.EspressoMachineBuilder;
 import coffeefactory.io.AbstractReader;
 import coffeefactory.io.AbstractWriter;
 import coffeefactory.model.AbstractEntity;
@@ -32,7 +33,7 @@ class ModelAssemblyTest {
         assertTrue(Modifier.isAbstract(AbstractStorage.class.getModifiers()));
         assertTrue(Modifier.isAbstract(AbstractReader.class.getModifiers()));
         assertTrue(Modifier.isAbstract(AbstractWriter.class.getModifiers()));
-        assertTrue(Modifier.isAbstract(AbstractAssembler.class.getModifiers()));
+        assertTrue(Modifier.isAbstract(AbstractCoffeeMachineBuilder.class.getModifiers()));
         assertEquals(AbstractEntity.class, CoffeeMachine.class.getSuperclass());
         assertEquals(AbstractReader.class, AbstractWriter.class.getSuperclass());
     }
@@ -139,9 +140,10 @@ class ModelAssemblyTest {
 
     @Test
     void factoryRejectsIncompleteRequest() {
-        EspressoAssembler espresso = new EspressoAssembler();
+        CoffeeMachineDirector director = new CoffeeMachineDirector();
         AssemblyRequest foreign = request(MachineType.DRIP, 1000, 0, 1, 500);
-        assertThrows(IllegalArgumentException.class, () -> espresso.assemble(foreign));
+        assertThrows(IllegalArgumentException.class,
+                () -> director.construct(new EspressoMachineBuilder(), foreign));
         assertThrows(IllegalArgumentException.class, () -> factory.assemble(null));
         AssemblyRequest nameless = request(MachineType.ESPRESSO, 1300, 15, 1, 1000);
         nameless.setModel("  ");
