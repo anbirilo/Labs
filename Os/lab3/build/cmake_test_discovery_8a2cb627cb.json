@@ -1,0 +1,47 @@
+{
+  "tests": 7,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "MarkerTest",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "PrintArrayPrintsAllElements",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 104
+        },
+        {
+          "name": "MarkersDoNothingBeforeStartSignal",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 112
+        },
+        {
+          "name": "SingleMarkerMarksCellAndThenBlocks",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 123
+        },
+        {
+          "name": "ArrayContainsOnlyValidMarkerIds",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 133
+        },
+        {
+          "name": "TerminatedMarkerClearsOnlyItsOwnCells",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 150
+        },
+        {
+          "name": "MarkerResumesAfterContinueSignal",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 172
+        },
+        {
+          "name": "TerminatingAllMarkersOneByOneLeavesArrayEmpty",
+          "file": "D:\\Labs\\Os\\lab3\\tests.cpp",
+          "line": 188
+        }
+      ]
+    }
+  ]
+}

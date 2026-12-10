@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-
 #include <windows.h>
 #include <iostream>
 #include <sstream>
@@ -8,88 +7,88 @@
 #include "marker.h"
 
 using namespace std;
+// rm -rf build
+// cmake -S . -B build -G "MinGW Makefiles"
+// cmake --build build
+// ./build/lab_tests.exe
 
-// Фикстура: создаёт массив и потоки marker, подаёт им сигналы так же, как main,
-// и гарантированно останавливает потоки в конце теста.
 class MarkerTest : public ::testing::Test {
 protected:
-    ostringstream captured;          // сюда уходит вывод потоков marker
+    ostringstream captured;          
     streambuf* oldCout = nullptr;
 
     void SetUp() override {
         oldCout = cout.rdbuf(captured.rdbuf());
         InitializeCriticalSection(&cs);
-        hStartEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+        hStartEvent.reset(CreateEvent(NULL, TRUE, FALSE, NULL));
         arr.clear();
         markers.clear();
     }
 
     void TearDown() override {
         if (!markers.empty()) {
-            SetEvent(hStartEvent);               // на случай, если тест не стартовал потоки
+            SetEvent(hStartEvent.get());         
             waitAllBlocked();
             for (size_t i = 0; i < markers.size(); ++i)
                 if (!markers[i].finished)
                     terminateMarker(markers[i].id);
         }
-        CloseHandle(hStartEvent);
+        markers.clear();           
+        hStartEvent.reset();
         DeleteCriticalSection(&cs);
         cout.rdbuf(oldCout);
     }
 
-    // Массив из n нулей и k потоков marker (сигнал старта пока не подан)
     void init(int n, int k) {
         arr.assign(n, 0);
-        markers.assign(k, MarkerParams());
+        markers.clear();
+        markers.resize(k);
         for (int i = 0; i < k; ++i) {
-            markers[i].id         = i + 1;
-            markers[i].hBlocked   = CreateEvent(NULL, TRUE,  FALSE, NULL);
-            markers[i].hContinue  = CreateEvent(NULL, FALSE, FALSE, NULL);
-            markers[i].hTerminate = CreateEvent(NULL, FALSE, FALSE, NULL);
+            markers[i].id = i + 1;
+            markers[i].hBlocked.reset(CreateEvent(NULL, TRUE,  FALSE, NULL));
+            markers[i].hContinue.reset(CreateEvent(NULL, FALSE, FALSE, NULL));
+            markers[i].hTerminate.reset(CreateEvent(NULL, FALSE, FALSE, NULL));
         }
         for (int i = 0; i < k; ++i) {
             DWORD idThread;
-            markers[i].hThread = CreateThread(
+            markers[i].hThread.reset(CreateThread(
                 NULL, 0, marker,
                 reinterpret_cast<LPVOID>(static_cast<INT_PTR>(markers[i].id)),
-                0, &idThread);
+                0, &idThread));
         }
     }
 
     void startMarkers() {
-        SetEvent(hStartEvent);
+        SetEvent(hStartEvent.get());
     }
 
-    // Ждёт, пока все незавершённые потоки подадут сигнал о невозможности продолжения
     bool waitAllBlocked() {
         vector<HANDLE> h;
         for (size_t i = 0; i < markers.size(); ++i)
             if (!markers[i].finished)
-                h.push_back(markers[i].hBlocked);
+                h.push_back(markers[i].hBlocked.get());
         if (h.empty())
             return true;
         return WaitForMultipleObjects(static_cast<DWORD>(h.size()), h.data(), TRUE, 5000)
                == WAIT_OBJECT_0;
     }
 
-    // Сигнал на завершение потоку с номером id и ожидание его завершения
     void terminateMarker(int id) {
         MarkerParams& m = markers[id - 1];
-        SetEvent(m.hTerminate);
-        WaitForSingleObject(m.hThread, 5000);
-        CloseHandle(m.hThread);
-        CloseHandle(m.hBlocked);
-        CloseHandle(m.hContinue);
-        CloseHandle(m.hTerminate);
+        SetEvent(m.hTerminate.get());
+        WaitForSingleObject(m.hThread.get(), 5000);
+        m.hThread.reset();
+        m.hBlocked.reset();
+        m.hContinue.reset();
+        m.hTerminate.reset();
         m.finished = true;
     }
 
-    // Сигнал на продолжение всем незавершённым потокам
     void continueAll() {
         for (size_t i = 0; i < markers.size(); ++i) {
             if (!markers[i].finished) {
-                ResetEvent(markers[i].hBlocked);
-                SetEvent(markers[i].hContinue);
+                ResetEvent(markers[i].hBlocked.get());
+                SetEvent(markers[i].hContinue.get());
             }
         }
     }
@@ -102,7 +101,6 @@ protected:
     }
 };
 
-// Тест 1: printArray выводит все элементы массива через пробел
 TEST_F(MarkerTest, PrintArrayPrintsAllElements) {
     arr = {1, 0, 2};
 
@@ -111,7 +109,6 @@ TEST_F(MarkerTest, PrintArrayPrintsAllElements) {
     EXPECT_EQ(captured.str(), "Массив: 1 0 2 \n");
 }
 
-// Тест 2: до сигнала от main потоки marker ничего не делают с массивом
 TEST_F(MarkerTest, MarkersDoNothingBeforeStartSignal) {
     init(10, 3);
 
@@ -119,11 +116,10 @@ TEST_F(MarkerTest, MarkersDoNothingBeforeStartSignal) {
 
     EXPECT_EQ(snapshot(), vector<int>(10, 0));
     for (size_t i = 0; i < markers.size(); ++i)
-        EXPECT_EQ(WaitForSingleObject(markers[i].hBlocked, 0), static_cast<DWORD>(WAIT_TIMEOUT));
+        EXPECT_EQ(WaitForSingleObject(markers[i].hBlocked.get(), 0), static_cast<DWORD>(WAIT_TIMEOUT));
 }
 
-// Тест 3: один поток на массиве из одного элемента помечает его своим номером,
-// после чего сообщает, что продолжать невозможно (элемент уже занят)
+
 TEST_F(MarkerTest, SingleMarkerMarksCellAndThenBlocks) {
     init(1, 1);
     startMarkers();
@@ -134,7 +130,6 @@ TEST_F(MarkerTest, SingleMarkerMarksCellAndThenBlocks) {
     EXPECT_NE(captured.str().find("Marker #1"), string::npos);
 }
 
-// Тест 4: после остановки всех потоков в массиве лежат только номера существующих потоков
 TEST_F(MarkerTest, ArrayContainsOnlyValidMarkerIds) {
     const int k = 4;
     init(30, k);
@@ -152,7 +147,6 @@ TEST_F(MarkerTest, ArrayContainsOnlyValidMarkerIds) {
     EXPECT_GT(nonZero, 0);
 }
 
-// Тест 5: завершаемый поток зануляет только свои элементы, чужие не трогает
 TEST_F(MarkerTest, TerminatedMarkerClearsOnlyItsOwnCells) {
     init(40, 3);
     startMarkers();
@@ -175,25 +169,22 @@ TEST_F(MarkerTest, TerminatedMarkerClearsOnlyItsOwnCells) {
     EXPECT_FALSE(markers[2].finished);
 }
 
-// Тест 6: по сигналу «продолжить» поток возобновляет работу и снова блокируется
 TEST_F(MarkerTest, MarkerResumesAfterContinueSignal) {
     init(1, 1);
     startMarkers();
     ASSERT_TRUE(waitAllBlocked());
 
-    continueAll();                       // поток обязан проснуться
+    continueAll();                      
 
-    ASSERT_TRUE(waitAllBlocked());       // и снова упереться в занятый элемент
+    ASSERT_TRUE(waitAllBlocked());       
     EXPECT_EQ(snapshot(), vector<int>(1, 1));
 
-    // сообщение выведено дважды: до и после сигнала продолжения
     string out = captured.str();
     size_t first = out.find("Marker #1");
     ASSERT_NE(first, string::npos);
     EXPECT_NE(out.find("Marker #1", first + 1), string::npos);
 }
 
-// Тест 7: полный сценарий main — завершаем потоки по одному, в конце массив пуст
 TEST_F(MarkerTest, TerminatingAllMarkersOneByOneLeavesArrayEmpty) {
     const int n = 20, k = 3;
     init(n, k);
@@ -204,7 +195,6 @@ TEST_F(MarkerTest, TerminatingAllMarkersOneByOneLeavesArrayEmpty) {
         terminateMarker(id);
         EXPECT_TRUE(markers[id - 1].finished);
 
-        // после завершения потока его номера в массиве быть не должно
         vector<int> a = snapshot();
         for (size_t i = 0; i < a.size(); ++i)
             EXPECT_NE(a[i], id);

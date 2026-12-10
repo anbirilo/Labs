@@ -1,0 +1,5 @@
+if(EXISTS "D:/Labs/Os/lab3/build/lab_tests_e3b0c442_tests.cmake")
+  include("D:/Labs/Os/lab3/build/lab_tests_e3b0c442_tests.cmake")
+else()
+  add_test(lab_tests_NOT_BUILT lab_tests_NOT_BUILT)
+endif()
