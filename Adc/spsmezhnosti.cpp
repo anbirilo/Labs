@@ -1,45 +1,32 @@
-
 #include <iostream>
 #include <vector>
+
 using namespace std;
 
-void ReadEdges(vector<vector<int>>& graph, int m)
-{
-    int u, v;
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
 
-    for (int i = 0; i < m; i++)
-    {
-        cin >> u >> v;
-
-        graph[u - 1].push_back(v);
-        graph[v - 1].push_back(u);
-    }
-}
-
-void PrintGraph(vector<vector<int>>& graph, int n)
-{
-    for (int i = 0; i < n; i++)
-    {
-        cout << graph[i].size();
-
-        for (int j = 0; j < graph[i].size(); j++)
-        {
-            cout << " " << graph[i][j];
-        }
-
-        cout << endl;
-    }
-}
-
-int main()
-{
     int n, m;
-    cin >> n >> m;
+    if (!(cin >> n >> m)) return 0;
 
-    vector<vector<int>> graph(n);
+    vector<vector<int>> adj(n + 1);
 
-    ReadEdges(graph, m);
-    PrintGraph(graph, n);
+    for (int i = 0; i < m; ++i) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        cout << adj[i].size();
+        
+        for (int neighbor : adj[i]) {
+            cout << " " << neighbor;
+        }
+        cout << "\n";
+    }
 
     return 0;
 }
