@@ -1,42 +1,34 @@
 #pragma once
 
-#include <condition_variable>
 #include <mutex>
-
+#include <semaphore>
 
 class RecordRwLock {
 public:
     void lockShared() {
-        std::unique_lock<std::mutex> lock(mutex_);
-        condition_.wait(lock, [this] { return !writer_; });
-        ++readers_;
+        std::lock_guard<std::mutex> guard(readMutex_);
+        if (++readers_ == 1) {
+            access_.acquire();
+        }
     }
 
     void unlockShared() {
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            --readers_;
+        std::lock_guard<std::mutex> guard(readMutex_);
+        if (--readers_ == 0) {
+            access_.release();
         }
-        condition_.notify_all();
     }
 
     void lockExclusive() {
-        std::unique_lock<std::mutex> lock(mutex_);
-        condition_.wait(lock, [this] { return !writer_ && readers_ == 0; });
-        writer_ = true;
+        access_.acquire();
     }
 
     void unlockExclusive() {
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            writer_ = false;
-        }
-        condition_.notify_all();
+        access_.release();
     }
 
 private:
-    std::mutex mutex_;
-    std::condition_variable condition_;
+    std::mutex readMutex_;
+    std::binary_semaphore access_{1};
     int readers_ = 0;
-    bool writer_ = false;
 };

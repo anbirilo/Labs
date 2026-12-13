@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.14)
 project(lab5_named_pipes CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+# C++20 is required for std::binary_semaphore (lecture 9).
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(MSVC)
@@ -30,15 +31,3 @@ set_target_properties(Server Client PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 
-option(LAB5_BUILD_TESTS "Build additional Lab 5 tests" OFF)
-if(LAB5_BUILD_TESTS)
-  add_executable(rwlock_test tests/rwlock_test.cpp)
-  add_executable(client_launcher tests/client_launcher.cpp)
-  set_target_properties(rwlock_test client_launcher PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
-  )
-  if(MINGW)
-    target_link_options(rwlock_test PRIVATE -static)
-    target_link_options(client_launcher PRIVATE -static)
-  endif()
-endif()

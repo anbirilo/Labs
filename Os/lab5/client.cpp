@@ -103,6 +103,8 @@ HANDLE connectToPipe() {
     std::cout << "Connecting to the local server through the named pipe..."
               << std::endl;
 
+    // Lecture 8: connect to the server's named pipe. If all pipe instances
+    // are busy, WaitNamedPipe waits until one of them becomes available.
     for (int attempt = 0; attempt < 100; ++attempt) {
         HANDLE pipe =
             CreateFileA(PIPE_NAME, GENERIC_READ | GENERIC_WRITE, 0, nullptr,

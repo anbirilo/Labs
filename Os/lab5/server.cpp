@@ -293,6 +293,7 @@ enum class LockMode {
     Exclusive
 };
 
+
 void serveClient(int clientNumber, Connection& connection, Database& database) {
     logLine("[server] Client #" + std::to_string(clientNumber) +
             " connected.");
@@ -378,7 +379,7 @@ void serveClient(int clientNumber, Connection& connection, Database& database) {
             }
 
             Employee updated = request.record;
-            updated.num = request.key;  // the key itself is never changed
+            updated.num = request.key; 
             updated.name[EMPLOYEE_NAME_CAPACITY - 1] = '\0';
             if (!database.writeRecord(recordIndex, updated)) {
                 response.status = RESP_ERROR;
