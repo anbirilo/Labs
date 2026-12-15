@@ -2,7 +2,7 @@
 
 struct employee
 {
-    int    num;     
+    int    id;     
     char   name[10];  
     double hours;    
 };

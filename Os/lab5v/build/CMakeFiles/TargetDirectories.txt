@@ -1,0 +1,4 @@
+D:/Labs/Os/lab5v/build/CMakeFiles/Server.dir
+D:/Labs/Os/lab5v/build/CMakeFiles/Client.dir
+D:/Labs/Os/lab5v/build/CMakeFiles/edit_cache.dir
+D:/Labs/Os/lab5v/build/CMakeFiles/rebuild_cache.dir

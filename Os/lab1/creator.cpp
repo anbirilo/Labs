@@ -42,7 +42,7 @@ int main(int argc, char* argv[])
         std::cout << "\n--- Запись " << i + 1 << " из " << count << " ---" << std::endl;
 
         std::cout << "Идентификационный номер: ";
-        std::cin >> e.num;
+        std::cin >> e.id;
 
         std::cout << "Имя сотрудника (до 9 символов): ";
         std::cin >> nameBuf;

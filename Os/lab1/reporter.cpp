@@ -40,7 +40,7 @@ int main(int argc, char* argv[])
     std::sort(employees.begin(), employees.end(),
         [](const employee& a, const employee& b)
         {
-            return a.num < b.num;
+            return a.id < b.id;
         });
 
     std::ofstream reportFile(reportFileName);
@@ -62,7 +62,7 @@ int main(int argc, char* argv[])
     {
         double salary = emp.hours * rate;
         reportFile << std::left
-                   << std::setw(12) << emp.num
+                   << std::setw(12) << emp.id
                    << std::setw(14) << emp.name
                    << std::setw(10) << std::fixed << std::setprecision(2) << emp.hours
                    << std::setw(12) << std::fixed << std::setprecision(2) << salary

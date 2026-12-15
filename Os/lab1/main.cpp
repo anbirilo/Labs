@@ -63,7 +63,7 @@ void printBinaryFile(const std::string& fileName)
     while (file.read(reinterpret_cast<char*>(&e), sizeof(employee)))
     {
         std::cout << std::left
-                   << std::setw(12) << e.num
+                   << std::setw(12) << e.id
                    << std::setw(14) << e.name
                    << std::setw(10) << e.hours << std::endl;
     }

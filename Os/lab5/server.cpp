@@ -217,7 +217,6 @@ public:
         return true;
     }
 
-    // Returns the record index or -1 when the key does not exist.
     int findRecord(int key) const {
         auto it = index_.find(key);
         return it == index_.end() ? -1 : static_cast<int>(it->second);
@@ -656,9 +655,6 @@ bool runTcpServer(int port, Database& database) {
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
-
-    std::cout << "=== Laboratory work No. 5. Server (named pipes / TCP) ==="
-              << std::endl;
 
     Database database;
     if (!database.createFromConsole()) {
