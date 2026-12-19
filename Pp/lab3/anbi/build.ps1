@@ -1,4 +1,4 @@
-﻿param([switch]$Run)
+﻿param([switch]$Run, [switch]$Gui)
 
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
@@ -48,6 +48,10 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & java "-Dfile.encoding=UTF-8" -jar $junit -cp "out\main;out\test" --scan-classpath --disable-banner --details=tree
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-if ($Run) {
-    & java -Dfile.encoding=UTF-8 -cp "out\main" coffeefactory.Main
+if ($Run -or $Gui) {
+    $mainClass = "coffeefactory.Main"
+    if ($Gui) {
+        $mainClass = "coffeefactory.gui.GuiMain"
+    }
+    & java -Dfile.encoding=UTF-8 -cp "out\main" $mainClass
 }

@@ -74,9 +74,13 @@ mkdir -p out/main
 mapfile -d '' MAIN_SOURCES < <(find src/main/java -name '*.java' -print0)
 "$JAVAC" -encoding UTF-8 -Xlint:-options "${RELEASE_ARGS[@]}" -d out/main "${MAIN_SOURCES[@]}"
 
-if [[ "${1:-}" == "--run" ]]; then
+if [[ "${1:-}" == "--run" || "${1:-}" == "--gui" ]]; then
   use_utf8_console
-  "$JAVA" "${JAVA_OPTS[@]}" -cp "out/main" coffeefactory.Main
+  if [[ "${1:-}" == "--gui" ]]; then
+    "$JAVA" "${JAVA_OPTS[@]}" -cp "out/main" coffeefactory.gui.GuiMain
+  else
+    "$JAVA" "${JAVA_OPTS[@]}" -cp "out/main" coffeefactory.Main
+  fi
   exit 0
 fi
 
