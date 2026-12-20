@@ -9,7 +9,7 @@ using namespace std;
 
 struct Edge {
     int to;
-    int id;         
+    int id;        
     long long period; 
 };
 
